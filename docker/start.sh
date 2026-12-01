@@ -5,6 +5,7 @@ APP_KEY="$(php -r '$k = getenv("APP_KEY"); if ($k !== false && str_starts_with($
 export APP_KEY
 
 php artisan migrate --force
+php artisan db:seed --force
 php artisan storage:link || true
 php artisan config:cache
 
