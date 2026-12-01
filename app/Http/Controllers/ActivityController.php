@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +27,14 @@ class ActivityController extends Controller
         }
 
         // Show 6 curated sample posts on the public homepage gallery
-        $activities = $query->paginate(6)->withQueryString();
+        try {
+            $activities = $query->paginate(6)->withQueryString();
+        } catch (QueryException) {
+            $activities = new LengthAwarePaginator([], 0, 6, 1, [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ]);
+        }
 
         return view('welcome', compact('activities'));
     }
